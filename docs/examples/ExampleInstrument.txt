@@ -1,0 +1,19 @@
+// Minimal region map for the client_local_instrument.lua example.
+// Replace the sample names below with files in:
+// sound/soundfonts/example_instrument/Samples/
+
+<global> amp_veltrack=100 ampeg_attack=0.005 ampeg_release=0.25
+
+<region> sample=Samples/C4.mp3 key=60 pitch_keycenter=60
+<region> sample=Samples/Cs4.mp3 key=61 pitch_keycenter=61
+<region> sample=Samples/D4.mp3 key=62 pitch_keycenter=62
+<region> sample=Samples/Ds4.mp3 key=63 pitch_keycenter=63
+<region> sample=Samples/E4.mp3 key=64 pitch_keycenter=64
+<region> sample=Samples/F4.mp3 key=65 pitch_keycenter=65
+<region> sample=Samples/Fs4.mp3 key=66 pitch_keycenter=66
+<region> sample=Samples/G4.mp3 key=67 pitch_keycenter=67
+<region> sample=Samples/Gs4.mp3 key=68 pitch_keycenter=68
+<region> sample=Samples/A4.mp3 key=69 pitch_keycenter=69
+<region> sample=Samples/As4.mp3 key=70 pitch_keycenter=70
+<region> sample=Samples/B4.mp3 key=71 pitch_keycenter=71
+<region> sample=Samples/C5.mp3 key=72 pitch_keycenter=72

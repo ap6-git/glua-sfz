@@ -1,0 +1,5 @@
+"VertexLitGeneric"
+{
+   "$basetexture"         "models/piano_prop1_bench/piano_prop1_bench"
+$nocull              1
+}
