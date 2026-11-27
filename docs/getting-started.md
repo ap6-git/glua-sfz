@@ -1,8 +1,8 @@
-# Installation
+# Installation and setup
 
 ## Install the addon
 
-For a local installation, place the addon folder here:
+For a local install, place the addon folder under Garry's Mod's `addons/` directory:
 
 ```text
 garrysmod/
@@ -14,17 +14,17 @@ garrysmod/
         └── ...
 ```
 
-You can also install a Workshop package once one is published. Restart Garry's Mod or change map so the server and clients load the addon. The client console should report a line similar to:
+A Workshop package can be used instead once one is published. Restart Garry's Mod or change map so the server and clients load the addon. On startup, the client console should show a message similar to:
 
 ```text
 [glua-sfz] Loaded v0.8.5 (clientside networking enabled)
 ```
 
-The addon distributes its client Lua files from the server bootstrap. For multiplayer performances, every client that should hear an instrument needs the corresponding soundfont sample assets mounted locally.
+The server bootstrap distributes the addon's client Lua files. For a multiplayer performance, however, each client that should hear the instrument also needs the corresponding soundfont assets mounted locally.
 
-## Reference piano assets
+## Assets used by the reference piano
 
-The included entity expects the following external content:
+The piano entity expects additional content that is not included in this source archive:
 
 | File or directory | Location | Purpose |
 |---|---|---|
@@ -34,19 +34,19 @@ The included entity expects the following external content:
 | SFZ definition | `data_static/Moonlight-SalamanderGrandPiano.txt` | Region map |
 | Sample bank | `sound/soundfonts/moonlight/` | Piano samples |
 
-Those assets are not included in this source archive. If one is missing, the Lua addon may load while the reference piano's model, sound effect, or instrument audio is unavailable.
+The Lua addon can load even when one of these assets is missing. In that case, the piano model, impact sound, or instrument audio may be unavailable. The crash WAV is added to the resource download list when the server finds it at the expected path. The model and soundfont files need to come from the appropriate game or Workshop content package.
 
-The crash WAV is added to the resource download list when the server finds it at the expected path. The model and soundfont assets must be supplied through the relevant game/Workshop content package.
+Check [Third-party assets and permissions](asset-licensing.md) before redistributing any of this content.
 
-## Physical MIDI is optional
+## Hardware MIDI is optional
 
-A player using a hardware MIDI controller needs a `gmcl_rtmidi` binary compatible with their Garry's Mod client, operating system, and architecture. The binary belongs in `garrysmod/lua/bin/`.
+A physical MIDI controller requires a `gmcl_rtmidi` binary that matches the player's Garry's Mod client, operating system, and architecture. Install it under `garrysmod/lua/bin/`.
 
-The native module is not bundled here. The computer-keyboard and personal MIDI-file modes do not require a MIDI input device. The native module is loaded only after a player chooses **MIDI Controller** and opens the port list; see the [MIDI compatibility page](MIDI_COMPATIBILITY.md) for details.
+The native module is not bundled with this project. You can still use computer-keyboard performance and personal MIDI files without it. GLUA-SFZ tries to load the module only after a player chooses **MIDI Controller** and opens the port list. More detail is in [MIDI support](MIDI_COMPATIBILITY.md).
 
-## Build the documentation site
+## Build the MkDocs site
 
-From the project root, install the documentation dependencies and start the local server:
+From the repository root, create a virtual environment, install the documentation requirements, and start the local preview:
 
 ```sh
 python3 -m venv .venv
@@ -55,10 +55,10 @@ python -m pip install -r requirements-docs.txt
 mkdocs serve
 ```
 
-Open the local address printed by MkDocs. For a production build, run:
+MkDocs prints the local preview address in the terminal. To build the production site, run:
 
 ```sh
 mkdocs build --strict
 ```
 
-The generated site is written to `site/`. It is a build artifact; edit the Markdown files under `docs/` instead.
+The output goes to `site/`. Edit the Markdown files under `docs/`; `site/` is generated output and should not be used as the source for documentation changes.

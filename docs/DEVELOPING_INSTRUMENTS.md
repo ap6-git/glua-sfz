@@ -1,10 +1,12 @@
-# Developing instruments for GLUA-SFZ
+# Developing instruments
 
-You can use the sampler without the reference piano. This guide covers loading an SFZ, playing notes, and binding an instrument to a networked entity. The examples target version 0.8.5.
+GLUA-SFZ is the sampler, not the piano. The included `sent_glua_sfz_piano` is one integration of it, with its own model, key bones, seat, and visuals. When building something different, use the sampler API for sound and keep the interaction and model-specific work in your own entity or addon.
 
-## 1. Choose how the definition and samples are stored
+The examples on this page target version 0.8.5.
 
-### Ordinary addon or mounted content
+## Pick a soundfont layout
+
+### Mounted addon content
 
 ```text
 sound/
@@ -16,7 +18,7 @@ sound/
             └── C5.mp3
 ```
 
-Load it with:
+Load it with `SFZ.LoadSoundfont`:
 
 ```lua
 local instrument, err = SFZ.LoadSoundfont("example_instrument", "instrument.sfz", {
@@ -32,9 +34,9 @@ if not instrument then
 end
 ```
 
-`SFZ.LoadSoundfont(folder, sfzFile, options)` reads `sound/soundfonts/<folder>/<sfzFile>` through the `GAME` search path by default. The SFZ file may use sample paths relative to its directory, or `options.sampleRoot` may provide an explicit root.
+By default, the loader reads `sound/soundfonts/<folder>/<sfzFile>` through the `GAME` search path. Sample paths are resolved relative to that soundfont folder unless you set `options.sampleRoot`.
 
-### Workshop-compatible definition
+### Workshop-style definition
 
 ```text
 data_static/
@@ -43,13 +45,14 @@ data_static/
 sound/
 └── soundfonts/
     └── example_instrument/
-        ├── C4.mp3
-        └── C5.mp3
+        └── Samples/
+            ├── C4.mp3
+            └── C5.mp3
 ```
 
-Use `examples/ExampleInstrument.txt` as a tiny region-map template. Copy it to `data_static/ExampleInstrument.txt`, then provide the matching MP3 files in `sound/soundfonts/example_instrument/Samples/`. The template intentionally contains no sample audio.
+The repository's `examples/ExampleInstrument.txt` is a small region map. Copy it to `data_static/ExampleInstrument.txt` and put the referenced audio files in `sound/soundfonts/example_instrument/Samples/`. The example definition contains no samples of its own.
 
-Load it with:
+Load the definition with:
 
 ```lua
 local instrument, err = SFZ.LoadWorkshopSoundfont("ExampleInstrument.txt", "example_instrument", {
@@ -58,9 +61,11 @@ local instrument, err = SFZ.LoadWorkshopSoundfont("ExampleInstrument.txt", "exam
 })
 ```
 
-`SFZ.LoadWorkshopSoundfont(definitionFile, folder, options)` expects the definition at the root of `data_static/`, with a `.txt` extension. Its default sample root is `sound/soundfonts/<folder>/`; its default sample extension is `.mp3`.
+The definition must be a `.txt` file directly inside `data_static/`. The loader's default sample root is `sound/soundfonts/<folder>/`, and its default sample extension is `.mp3`.
 
-## 2. Play notes locally
+## Play notes locally
+
+Once the loader returns an instrument, you can call its methods from clientside code:
 
 ```lua
 instrument:NoteOn(60, 100, 0) -- MIDI note 60, velocity 100, channel 0
@@ -70,11 +75,9 @@ instrument:ControlChange(64, 0, 0)   -- sustain pedal up
 instrument:SetPitchBend(0, 0, 2)     -- center bend, channel 0, +/-2 semitones
 ```
 
-`NoteOn` velocity must be greater than zero; velocity-zero Note On is treated as Note Off by MIDI dispatch. Channels are zero-based (`0`–`15`).
+Channels in the instrument API are zero-based (`0`–`15`). A Note On with velocity zero is interpreted as Note Off by MIDI dispatch. The [`examples/client_local_instrument.lua`](examples/client_local_instrument.lua) script is a useful starting point: it adds console commands for loading, testing, connecting, and unloading an instrument.
 
-Use `examples/client_local_instrument.lua` as a manually installed sample client script. It provides console commands to load a soundfont, list available RtMidi ports, connect a port, trigger test notes, and unload the instrument.
-
-## 3. Instrument lifecycle and public methods
+## Instrument methods
 
 | Method | Behavior |
 |---|---|
@@ -99,7 +102,7 @@ Use `examples/client_local_instrument.lua` as a manually installed sample client
 
 ### Loader options
 
-The options table is optional. Defaults below come from the current implementation.
+The options table is optional. Defaults below are from the current implementation.
 
 | Option | Default | Description |
 |---|---:|---|
@@ -132,24 +135,24 @@ The options table is optional. Defaults below come from the current implementati
 
 ### RtMidi connection options
 
-`instrument:ConnectMIDI(portIndex, options)` takes a zero-based port index. Relevant options are:
+`instrument:ConnectMIDI(portIndex, options)` takes a zero-based port index. These are the options exposed by the connection helper:
 
 - `channel`: optional zero-based channel filter (`0`–`15`).
 - `pitchBendRange`: bend range in semitones; default `2`.
 - `maxMessagesPerTick`: maximum input messages drained per client `Think`; default `256`.
-- `queueSize`: native RtMidi input queue size; default `1024` when the selected RtMidi API supports the extended constructor.
+- `queueSize`: native RtMidi input queue size; default `1024` when the selected API supports the extended constructor.
 - `clientName`: native input client name; default `glua-sfz`.
 - `api`: optional RtMidi API selector.
 - `onMessage`: optional callback receiving `(message, channel, connection)`.
 
-## 4. Networked custom instruments
+## Make the instrument networked
 
-The multiplayer model has two parts:
+A multiplayer instrument has two sides to its integration:
 
-1. **Server:** your entity or gamemode decides who owns the instrument. Call `SFZ.Network.SetPerformer(entity, player)` when the player is allowed to perform, and `SFZ.Network.ClearPerformer(entity, player)` when they stop. The server verifies ownership and relays supported MIDI event data to nearby clients.
-2. **Each client:** load its own local copy of the instrument's soundfont and bind it to that same networked entity with `instrument:BindEntity(entity, {pitchBendRange = 2})`. Every listener renders the sample audio locally.
+1. **Server:** your entity or gamemode decides who may perform. Once your own interaction checks pass, call `SFZ.Network.SetPerformer(entity, ply)`. Call `SFZ.Network.ClearPerformer(entity, ply)` when the performance ends. The server checks event ownership and relays supported MIDI data to nearby clients.
+2. **Client:** every client that should hear the instrument loads its own soundfont and binds it to the same networked entity with `instrument:BindEntity(entity, options)`. Each client renders the samples locally.
 
-A server-side ownership sketch:
+A server-side ownership example:
 
 ```lua
 -- Server-side, after validating your own interaction/seat rules:
@@ -163,7 +166,7 @@ end
 SFZ.Network.ClearPerformer(self, ply)
 ```
 
-A client-side binding sketch:
+A client-side binding example:
 
 ```lua
 local instrument, err = SFZ.LoadWorkshopSoundfont("ExampleInstrument.txt", "example_instrument", {
@@ -179,18 +182,12 @@ if not bound then
 end
 ```
 
-Load/bind the local instrument on every client that should hear the entity. Only the performer needs the RtMidi module when using a physical controller. Networked listeners still need the corresponding sample assets installed/mounted locally.
+Load and bind the instrument on every client that should hear it. Only the performer needs the RtMidi module when using a physical controller; listeners still need the matching soundfont assets mounted locally.
 
-The relay is MIDI-event networking, not an audio-streaming system. It is not a synchronized multi-client audio clock; network jitter and client sample-loading differences can affect perceived alignment.
+This is MIDI-event networking, not an audio stream or a sample-accurate shared clock. Network jitter and differences in local sample loading can affect how tightly clients line up.
 
-## 5. Building a custom entity
+## Build your own entity
 
-The reference piano's bone names, 88-key range, seat, UI, and waterfall visuals are specific to that model. A custom entity can use the sampler without copying those assumptions. Keep your entity-specific behavior in your own `ENT` files, and use the instrument API for sample playback and network binding.
+Keep the entity-specific parts in your own `ENT` files: spawning, cleanup, interaction, ownership, and any visuals for your model. Let GLUA-SFZ handle SFZ parsing, sample pools, voices, MIDI translation, and network event dispatch.
 
-Recommended responsibilities:
-
-- **Your entity:** spawn/cleanup, interaction, performer ownership, and any visuals specific to its model.
-- **Your client integration:** load one local instrument per networked entity, bind it, and connect MIDI only for the current performer.
-- **GLUA-SFZ:** SFZ parsing, sample pools, note/voice handling, MIDI translation, and network event dispatch.
-
-Always call `Unload()` when your entity's local instrument is no longer needed, and clear server performer ownership on death, disconnect, seat exit, or entity removal.
+The reference piano's model bones, seat, 88-key range, UI, and waterfall are not generic requirements. Clear performer ownership when the player dies, disconnects, leaves the seat, or the entity is removed. Unload the local instrument when it is no longer needed.

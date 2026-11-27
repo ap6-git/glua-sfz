@@ -1,25 +1,35 @@
-# GLUA-SFZ documentation
+# GLUA-SFZ
 
-These pages are plain Markdown. Read them directly in the repository; no MkDocs installation is needed.
+GLUA-SFZ is an SFZ-based sample instrument engine for Garry's Mod. It plays samples on each client and uses the server to coordinate MIDI performances. The piano included with the addon is an example of how to build an instrument on top of the sampler; it is not the only way to use it.
 
-## Guides
+These pages describe version **0.8.5**.
 
-- [Codebase overview](CODEBASE.md)
-- [Creating an instrument](CREATE_INSTRUMENT.md)
-- [Importing and playing MIDI files](IMPORT_MIDI.md)
-- [Instrument API reference](API_REFERENCE.md)
+## Start using it
 
-## Existing technical references
+- [Installation](getting-started.md) — install the addon, gather the reference piano assets, and run the MkDocs site.
+- [Your first instrument](quickstart.md) — load the supplied example definition and test notes from the client console.
+- [Soundfont layout and authoring](soundfont-authoring.md) — organize samples and write a region map.
+- [Creating an instrument](CREATE_INSTRUMENT.md) — build a custom clientside instrument from scratch.
 
-- [Getting started](getting-started.md)
-- [SFZ compatibility](SFZ_COMPATIBILITY.md)
-- [MIDI compatibility](MIDI_COMPATIBILITY.md)
-- [Networking](networking.md)
-- [Piano controls](piano.md)
-- [Client settings](reference/settings.md)
-- [Troubleshooting](troubleshooting.md)
+## Learn how it works
+
+- [Codebase overview](CODEBASE.md) — find the client, server, and entity code.
+- [Runtime architecture](ARCHITECTURE.md) — follow a note from the MIDI event to the sample channel.
+- [Networking](networking.md) — connect a local instrument to a networked entity.
+- [Importing MIDI](IMPORT_MIDI.md) — use personal arrangements and server playlists.
+
+## Technical reference
+
+- [Instrument API](API_REFERENCE.md) and [detailed instrument API](reference/instrument-api.md).
+- [SFZ support](SFZ_COMPATIBILITY.md) and [MIDI support](MIDI_COMPATIBILITY.md).
+- [Reference piano](piano.md) and [client/server settings](reference/settings.md).
+- [Troubleshooting](troubleshooting.md).
+
+## Working on the project
+
+- [Developing instruments](DEVELOPING_INSTRUMENTS.md)
 - [Testing](TESTING.md)
-- [Developer tools](developer-tools.md)
-- [Asset licensing](asset-licensing.md)
-
-The documentation describes GLUA-SFZ 0.8.5. The piano entity is an example built on the sampler; custom instruments do not need to use its model, bench, key layout, or visual effects.
+- [Development tools](development.md) and [helper commands](developer-tools.md)
+- [Contributing](contributing.md)
+- [Asset licensing](asset-licensing.md) and [software license status](license-status.md)
+- [Changelog](changelog.md)

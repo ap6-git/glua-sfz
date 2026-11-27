@@ -1,10 +1,10 @@
 # Settings reference
 
-The reference piano exposes most visual options in **Utilities → User → Piano Visualizer** and server playlist settings in **Utilities → Server → GLUA / SFZ Piano**.
+The reference piano keeps player-facing visual options and server playlist options in separate Utilities menus. Client settings affect only the player who changes them; the playlist settings are stored on the server and are intended for administrators.
 
 ## Client ConVars
 
-These client ConVars are created by the addon:
+Find the visual controls under **Utilities → User → Piano Visualizer**.
 
 | ConVar | Default | Description |
 |---|---:|---|
@@ -19,13 +19,15 @@ These client ConVars are created by the addon:
 | `glua_sfz_gradient_color1_r/g/b/a` | `80/190/255/255` | First gradient color. |
 | `glua_sfz_gradient_color2_r/g/b/a` | `255/110/190/255` | Second gradient color. |
 
-The performance-visuals ConVar is the main local performance switch. Setting it to `0` hides waterfall notes and illuminated key-note overlays without affecting sound or network playback.
+`glua_sfz_performance_visuals` is the main switch for the local waterfall and illuminated note overlays. Set it to `0` to hide those elements without muting the instrument or changing network playback.
 
 ## Server ConVars
+
+Administrators can find these controls under **Utilities → Server → GLUA / SFZ Piano**.
 
 | ConVar | Default | Description |
 |---|---:|---|
 | `glua_sfz_autoplay_on_spawn` | `0` | Automatically enable server playlists on pianos. |
 | `glua_sfz_auto_disable_drum_channel` | `1` | Filter channel 10 from server playlist arrangements. |
 
-Both are created with `FCVAR_ARCHIVE`. The intended user-facing controls are in the admin-only Utilities panel.
+Both ConVars are created with `FCVAR_ARCHIVE`. The Utilities panel is the intended way to change them; the server stores their values across restarts.

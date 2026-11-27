@@ -1,12 +1,12 @@
 # Instrument API reference
 
-The public API is available clientside after GLUA-SFZ has loaded. These examples use the `SFZ` global.
+The `SFZ` API is available on the client after GLUA-SFZ has loaded. Use the loader that matches where your definition lives, then keep the returned instrument object for as long as you need to play it.
 
-## Loaders
+## Loading and parsing
 
 ### `SFZ.Load(path, options)`
 
-Loads an SFZ file by path and returns `instrument` or `nil, error`.
+Reads an SFZ file from the requested path and builds an instrument from it. The function returns the instrument on success, or `nil, error` if loading fails.
 
 ```lua
 local instrument, err = SFZ.Load("sound/soundfonts/example_instrument/instrument.sfz", {
@@ -16,21 +16,23 @@ local instrument, err = SFZ.Load("sound/soundfonts/example_instrument/instrument
 })
 ```
 
-Use this when you need to control the path and sample root directly.
+Use this loader when you want to specify the definition path and sample root yourself.
 
 ### `SFZ.LoadSoundfont(folder, sfzFile, options)`
 
-Loads `sound/soundfonts/<folder>/<sfzFile>`. The SFZ filename defaults to `instrument.sfz`; the default search path is `GAME`.
+Looks for the definition at `sound/soundfonts/<folder>/<sfzFile>`. When `sfzFile` is omitted, it defaults to `instrument.sfz`. The default search path is `GAME`, and the sample root is the soundfont folder.
 
 ### `SFZ.LoadWorkshopSoundfont(definitionFile, folder, options)`
 
-Loads a `.txt` SFZ definition from the root of `data_static/` and samples from `sound/soundfonts/<folder>/`. The definition filename must not contain a subdirectory and must end in `.txt`. The sample extension defaults to `.mp3`.
+Loads a `.txt` SFZ definition from the root of `data_static/`, then resolves its samples beneath `sound/soundfonts/<folder>/`. Pass only a filename for `definitionFile`: subdirectories aren't accepted, and the filename must end in `.txt`. The sample extension defaults to `.mp3`.
 
 ### `SFZ.Parse(contents, sfzPath, options)` and `SFZ.ParseText(contents, sfzPath, options)`
 
-Parse SFZ text without creating a playable instrument. The parsed structure includes regions, global settings, controllers, curves, warnings, and a region count.
+These functions parse SFZ source without creating a playable instrument. The returned table includes the regions, global settings, controller defaults, curves, warnings, and region count. Use them when you need to inspect a definition or report parser warnings without creating sample channels.
 
 ## Instrument methods
+
+All methods below operate on the clientside instrument object returned by a loader.
 
 | Method | Description |
 |---|---|
@@ -53,9 +55,11 @@ Parse SFZ text without creating a playable instrument. The parsed structure incl
 | `BindEntity(entity, options)` | Binds the local instrument to a networked entity. |
 | `UnbindEntity()` | Sends a network reset and removes the entity binding. |
 
-MIDI channel arguments are zero-based (`0`–`15`). SFZ `lochan` and `hichan` opcodes use one-based channel numbers (`1`–`16`).
+MIDI channel arguments use zero-based values (`0`–`15`). SFZ's `lochan` and `hichan` opcodes use the usual one-based channel numbers (`1`–`16`). Keep that distinction in mind when moving between an SFZ definition and Lua calls.
 
 ## Common loader options
+
+The options table is optional. These are the defaults used by the current implementation.
 
 | Option | Default | Description |
 |---|---:|---|
@@ -88,4 +92,4 @@ MIDI channel arguments are zero-based (`0`–`15`). SFZ `lochan` and `hichan` op
 
 ## RtMidi connection options
 
-`ConnectMIDI(portIndex, options)` accepts `channel`, `pitchBendRange`, `maxMessagesPerTick`, `queueSize`, `clientName`, `api`, and `onMessage`. The port index is zero-based. See [MIDI compatibility](MIDI_COMPATIBILITY.md) for the supported messages and [Create an instrument](CREATE_INSTRUMENT.md) for a connection example.
+`ConnectMIDI(portIndex, options)` accepts `channel`, `pitchBendRange`, `maxMessagesPerTick`, `queueSize`, `clientName`, `api`, and `onMessage`. The port index starts at zero. See [MIDI support](MIDI_COMPATIBILITY.md) for the messages handled by the addon, or [Creating an instrument](CREATE_INSTRUMENT.md) for a complete connection example.

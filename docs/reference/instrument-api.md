@@ -1,24 +1,24 @@
 # Instrument API
 
-The API is clientside. Loaders parse an SFZ definition and create a local instrument object; its methods control note playback, voices, spatial audio, MIDI input, and entity binding.
+The API is clientside. A loader reads an SFZ definition and returns a local instrument object. You use that object to start and release notes, change controller state, manage voices, set its position, connect MIDI input, or bind it to a networked entity.
 
 ## Loading functions
 
 ### `SFZ.Load(path, options)`
 
-Reads an SFZ file with `file.Read(path, options.pathID or "GAME")`, parses it, and returns an instrument object or `nil, error`. Use this when you want to control the file path and sample root directly.
+Reads an SFZ file with `file.Read(path, options.pathID or "GAME")`, parses it, and returns an instrument object. If loading fails, the result is `nil, error`. Use this loader when you want to choose the file path and sample root yourself.
 
 ### `SFZ.LoadSoundfont(folder, sfzFile, options)`
 
-Loads `sound/soundfonts/<folder>/<sfzFile>`. `sfzFile` defaults to `instrument.sfz`. The default sample root is `sound/soundfonts/<folder>/` and the default search path is `GAME`.
+Loads `sound/soundfonts/<folder>/<sfzFile>`. The `sfzFile` argument defaults to `instrument.sfz`. By default, the sample root is `sound/soundfonts/<folder>/` and the search path is `GAME`.
 
 ### `SFZ.LoadWorkshopSoundfont(definitionFile, folder, options)`
 
-Loads a `.txt` SFZ definition from the root of `data_static/` and samples from `sound/soundfonts/<folder>/`. The definition filename cannot contain a subdirectory and must end in `.txt`. The sample extension defaults to `.mp3`.
+Loads a `.txt` SFZ definition from the root of `data_static/`, with samples beneath `sound/soundfonts/<folder>/`. The definition filename must end in `.txt` and cannot include a subdirectory. The sample extension defaults to `.mp3`.
 
 ### `SFZ.Parse(contents, sfzPath, options)` and `SFZ.ParseText(contents, sfzPath, options)`
 
-Parse SFZ source text without creating an instrument. Both return the parsed table; `SFZ.Parse` checks that `contents` is a string before passing it to `SFZ.ParseText`. The parsed result includes `regions`, `global`, `controllers`, `curves`, `warnings`, and `regionCount`.
+Parse SFZ source text without creating an instrument. `SFZ.Parse` checks that `contents` is a string before passing it to `SFZ.ParseText`. The returned table contains `regions`, `global`, `controllers`, `curves`, `warnings`, and `regionCount`.
 
 ## Loading example
 
@@ -60,18 +60,18 @@ end
 | `BindEntity(entity, options)` | Binds the local instrument to a networked entity. |
 | `UnbindEntity()` | Sends a network reset and removes the entity binding. |
 
-MIDI channels passed to these methods are zero-based (`0`–`15`). SFZ `lochan`/`hichan` opcodes are one-based (`1`–`16`).
+MIDI channels passed to these methods are zero-based (`0`–`15`). SFZ `lochan` and `hichan` opcodes are one-based (`1`–`16`).
 
 ## Loader options
 
-The table below reflects the defaults in `cl_instrument.lua`. Some options are clamped during loading.
+The defaults in this table are taken from `cl_instrument.lua`. Some values are clamped while the instrument is created or updated.
 
 | Option | Default | Notes |
 |---|---:|---|
 | `name` | Derived from SFZ path or folder | Display name in log messages. |
 | `pathID` | `GAME` | Search path used by `SFZ.Load`. |
 | `sampleRoot` | Derived from SFZ path/folder | Base directory for sample resolution. |
-| `sampleExtension` | `nil` for `SFZ.Load`; `.mp3` for Workshop loader | Replaces sample filename extension. |
+| `sampleExtension` | `nil` for `SFZ.Load`; `.mp3` for Workshop loader | Replaces the sample filename extension. |
 | `volume` | `15` | Output volume, range 0–15. |
 | `masterGainDB` | `0` | Additional gain, clamped to -60–36 dB. |
 | `polyphony` | `96` | Global simultaneous voice limit. |
@@ -97,7 +97,7 @@ The table below reflects the defaults in `cl_instrument.lua`. Some options are c
 
 ## RtMidi connection options
 
-`instrument:ConnectMIDI(portIndex, options)` accepts:
+`instrument:ConnectMIDI(portIndex, options)` accepts these options:
 
 | Option | Default | Description |
 |---|---:|---|
@@ -109,4 +109,4 @@ The table below reflects the defaults in `cl_instrument.lua`. Some options are c
 | `api` | RtMidi unspecified API | Optional RtMidi API selector. |
 | `onMessage` | `nil` | Callback receiving `(message, channel, connection)`. |
 
-To list ports directly, call `SFZ.MIDI.GetPorts(options)`. The returned port records include a zero-based `index` and a `name`.
+To list the available input ports, call `SFZ.MIDI.GetPorts(options)`. Each returned record contains a zero-based `index` and a `name`.

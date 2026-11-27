@@ -1,23 +1,23 @@
-# Reference piano
+# The reference piano
 
-The included `sent_glua_sfz_piano` entity is a working example of the sampler integrated with a custom model. It is not the generic instrument template: it assumes a particular piano model, a bench, 88 key bones, and a piano-specific visual layout.
+The `sent_glua_sfz_piano` entity is a complete example of GLUA-SFZ integrated with a specific model. It expects that model's key bones, a bench, an 88-key layout, and a matching visual arrangement. Those assumptions belong to the piano entity, not to the sampler API.
 
-## Using the piano
+## Play the piano
 
-Press **E** while looking at the piano to open its interaction menu. The available choices depend on whether a performer or server playlist is already active and on the player's permissions.
+Look at the piano and press **E** to open its interaction menu. The choices shown depend on whether someone is already performing, whether a server playlist is active, and what permissions you have.
 
-The reference piano supports:
+The piano offers four ways to perform:
 
-- **Computer Keyboard** performance using the on-screen key legends. Shift selects the alternate note where the mapping provides one. TAB opens the performance menu while playing an arrangement or keyboard mode.
-- **MIDI Controller** performance using an available local RtMidi input port. This requires the optional `gmcl_rtmidi` module.
-- **Personal MIDI arrangements** selected from the client library at `garrysmod/data/glua_sfz/midi/`. Files are uploaded to the server for validation and scheduling. The upload limit is 1 MiB; accepted extensions are `.mid`, `.midi`, and `.dat`.
-- **Server playlist** playback from `data_static/glua_sfz/midi/`, controlled by administrators.
+- **Computer Keyboard** — play using the legends shown on the keys. Shift selects the alternate note where the mapping defines one. Press **TAB** to return to the menu while in keyboard mode or playing an arrangement.
+- **MIDI Controller** — play from a local RtMidi input port. This mode requires the optional `gmcl_rtmidi` module.
+- **Personal MIDI arrangement** — choose a file from `garrysmod/data/glua_sfz/midi/`. The client uploads it for server-side validation and scheduling. Files must use `.mid`, `.midi`, or `.dat`, and personal uploads are limited to 1 MiB.
+- **Server playlist** — play files installed under `data_static/glua_sfz/midi/`. Playlist controls are managed by administrators.
 
-The player is expected to remain seated while performing. Leaving the bench ends the performance and sends a MIDI reset to listeners.
+Stay seated while performing. Leaving the bench ends the performance and sends a MIDI reset to listeners.
 
-## Server MIDI playlist
+## Server playlist files
 
-Place playlist files in:
+Put playlist files in this directory on the server:
 
 ```text
 data_static/
@@ -27,23 +27,23 @@ data_static/
         └── 02-example.dat
 ```
 
-The loader scans that directory for `.dat`, `.mid`, and `.midi` files and sorts the names. Files must be valid Standard MIDI Files supported by the server parser. Playlist file limits are 32 MiB, 50,000 events, and 30 minutes per arrangement.
+The loader looks for `.dat`, `.mid`, and `.midi` files and sorts them by filename. Each file must be a Standard MIDI File format supported by the server parser. The limits are 32 MiB per file, 50,000 events, and 30 minutes per arrangement.
 
 ## Personal MIDI library
 
-Players add files to:
+Players put their own files here:
 
 ```text
 garrysmod/data/glua_sfz/midi/
 ```
 
-The client menu lists local `.mid`, `.midi`, and `.dat` files. Each file must be at most 1 MiB and must parse as a supported Standard MIDI File. It is uploaded in chunks to the server, which validates and schedules it; the personal upload is not saved into the server playlist directory.
+The in-game library lists local `.mid`, `.midi`, and `.dat` files. Each file must be no larger than 1 MiB and must use a Standard MIDI File format the parser supports. The client uploads the selected file in chunks; the server validates and schedules it, but does not save it in the server playlist directory.
 
-The **Enable drum channel** option is stored clientside and defaults off. When enabled, channel 10 is included in that personal arrangement. This preference is separate from the server playlist drum filter.
+The **Enable drum channel** option is stored on the client and is off by default. Turn it on to include channel 10 in that personal arrangement. It has no effect on the server playlist's separate drum filter.
 
-## Server Utilities
+## Server controls
 
-Open **Utilities → Server → GLUA / SFZ Piano** as an administrator.
+Administrators can find the piano's server settings under **Utilities → Server → GLUA / SFZ Piano**.
 
 | Setting | Default | Effect |
 |---|---|---|
@@ -54,21 +54,21 @@ Both settings are stored server-side using archived ConVars.
 
 ## Client visual settings
 
-Open **Utilities → User → Piano Visualizer**. These options affect the local client unless noted otherwise.
+The local visual controls live under **Utilities → User → Piano Visualizer**. They affect the client where they're changed.
 
 | Setting | Default | Effect |
 |---|---|---|
-| Gradient mode | Horizontal | Selects horizontal, vertical, or velocity-based performer colors. |
-| Gradient colors 1 and 2 | Blue and pink | Define the endpoints of the performer color gradient. |
-| Scale glow intensity by note velocity | Off | Changes bloom intensity based on velocity, not the base note-overlay brightness. |
-| Enable piano waterfall and note overlays | On | Shows moving waterfall notes and illuminated key-note overlays on this client. |
+| Gradient mode | Horizontal | Chooses horizontal, vertical, or velocity-based performer colors. |
+| Gradient colors 1 and 2 | Blue and pink | Set the two ends of the performer color gradient. |
+| Scale glow intensity by note velocity | Off | Changes bloom intensity with velocity, not the base note-overlay brightness. |
+| Enable piano waterfall and note overlays | On | Shows moving waterfall notes and illuminated key overlays on this client. |
 | Enable selective piano glow | On | Enables the selective bloom capture/composite pass. |
-| Enable dynamic piano lighting | Off | Creates clientside dynamic lights around active keys. The UI warns that this is expensive. |
-| Enable piano contact ripples and sparks | On | Draws brief effects when keys are struck. |
+| Enable dynamic piano lighting | Off | Creates clientside dynamic lights around active keys. The menu warns that this is expensive. |
+| Enable piano contact ripples and sparks | On | Draws short-lived effects when keys are struck. |
 | Enable waterfall particles | Off | Adds small particles along visible waterfall notes. |
 
-Disabling waterfall and note overlays affects only the local client's rendering. It does not stop MIDI playback or hide the visuals from other players.
+Turning off the waterfall and note overlays changes only the local rendering. It doesn't stop MIDI playback or hide the effects from other players.
 
-## Performer-only audio and labels
+## Performer audio and key labels
 
-The local performer receives a centered stereo mix. Other players retain world-relative spatial panning. Computer-keyboard legends are drawn only when the local player is the confirmed performer and the piano is in computer-keyboard mode.
+The performer hears a centered stereo mix. Other players hear the piano with world-relative spatial panning. Keyboard legends are drawn only for the confirmed local performer when the piano is in computer-keyboard mode.

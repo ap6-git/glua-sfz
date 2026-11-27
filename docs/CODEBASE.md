@@ -1,8 +1,8 @@
 # Codebase overview
 
-GLUA-SFZ is a clientside sample playback engine with optional server-mediated MIDI event networking. The server does not decode or stream instrument audio. Each client loads its own sample bank and renders the MIDI events it receives.
+The easiest way to think about GLUA-SFZ is that the client makes the sound and the server coordinates who is allowed to play. Every client loads its own copy of the soundfont and responds to the MIDI events it receives. The server does not decode or stream the samples.
 
-## Runtime layout
+## Runtime files
 
 ```text
 lua/
@@ -34,28 +34,19 @@ lua/
         └── lifecycle.lua             # Think/update and unload behavior
 ```
 
-## Client and server responsibilities
+## Client responsibilities
 
-### Client
+The client parses SFZ definitions, resolves their sample paths, creates sample channels, and plays the audio. It also chooses matching regions, manages voices and release tails, tracks sustain and pitch bend, and applies volume and spatial settings. When `gmcl_rtmidi` is available, the client can also read input from a physical MIDI device.
 
-- Parses SFZ definitions and resolves sample paths.
-- Creates and reuses sample channels.
-- Selects regions and manages voices, release tails, sustain, pitch bend, and volume.
-- Optionally reads physical MIDI input through `gmcl_rtmidi`.
-- Plays samples locally when it receives MIDI events.
-- Draws the reference piano's keys, waterfall, particles, lighting, and other visual effects.
+The piano's key animation, waterfall, particles, lighting, and other model-specific effects are clientside as well. They are part of the reference entity, not requirements of the sampler.
 
-### Server
+## Server responsibilities
 
-- Owns piano performer state and seating rules.
-- Validates and relays live MIDI performance events.
-- Parses MIDI files for server playlists and personal uploads.
-- Schedules MIDI events and broadcasts them to relevant clients.
-- Enforces upload limits, event limits, and performer ownership.
+The server keeps track of piano performers and seating rules. It validates and relays live MIDI events, parses personal uploads and playlist files, schedules MIDI arrangements, and enforces ownership and upload limits.
 
-The server sends note/controller data, not MP3/WAV sample data. Clients need the same compatible soundfont assets mounted locally to hear a performance.
+Only MIDI note and controller data is sent over the network. MP3 and WAV samples are not transferred as part of a performance. A client without the matching soundfont assets cannot render the instrument correctly.
 
-## Important public namespaces
+## Public namespaces
 
 | Namespace | Purpose |
 |---|---|
@@ -67,21 +58,23 @@ The server sends note/controller data, not MP3/WAV sample data. Clients need the
 | `SFZ.Autoplay` | Server playlist, personal MIDI playback, and autoplay controls. |
 | `SFZ.Instrument` | Instrument implementation namespace. |
 
-Not every internal helper is a stable public API. Prefer the documented loader functions and instrument methods over reaching into `_InstrumentInternal` or other underscored tables.
+Not every table or helper in the source is intended as a stable public API. Use the documented loader functions and instrument methods instead of reaching into `_InstrumentInternal` or other underscored tables.
 
-## Startup sequence
+## Startup order
 
-The server autorun file distributes client files and includes the server MIDI parser, network handler, and autoplay manager. The client autorun file includes the SFZ parser, instrument engine, RtMidi wrapper, network receiver, visual settings, bloom, and piano menu.
+The server autorun file sends the client files with `AddCSLuaFile` and loads the server MIDI parser, networking layer, and autoplay manager. The client autorun file then loads the SFZ parser, instrument engine, RtMidi wrapper, network receiver, visual settings, bloom effects, and piano menu.
 
-Including `cl_rtmidi.lua` registers the optional MIDI API. The native `require("rtmidi")` call is deferred until the player requests the MIDI port list. Physical MIDI is therefore optional; the piano keyboard and MIDI-file playback do not need the native module.
+Including `cl_rtmidi.lua` registers the Lua-side MIDI API; it does not immediately load the native module. `require("rtmidi")` is deferred until a player asks for the MIDI port list. As a result, the piano keyboard and MIDI-file playback work without the native module. Only live hardware input depends on it.
 
-## Where to make changes
+## Where to make a change
 
-- General sample playback, SFZ loading, voices, and controllers: `lua/glua_sfz/`.
-- MIDI device support: `lua/glua_sfz/cl_rtmidi.lua`.
-- Network event format and routing: `lua/glua_sfz/cl_network.lua` and `lua/glua_sfz/sv_network.lua`.
-- MIDI file parsing and scheduling: `lua/glua_sfz/sv_midi_parser.lua` and `lua/glua_sfz/sv_autoplay.lua`.
-- Piano-specific model, key animation, and waterfall: `lua/entities/sent_glua_sfz_piano/`.
-- Piano interaction UI and client preferences: `lua/glua_sfz/cl_piano_menu.lua` and `cl_settings.lua`.
+| Area | Files |
+|---|---|
+| SFZ parsing, sample loading, voices, and controllers | `lua/glua_sfz/` |
+| Physical MIDI input | `lua/glua_sfz/cl_rtmidi.lua` |
+| MIDI event transport | `lua/glua_sfz/cl_network.lua`, `lua/glua_sfz/sv_network.lua` |
+| MIDI file parsing and scheduling | `lua/glua_sfz/sv_midi_parser.lua`, `lua/glua_sfz/sv_autoplay.lua` |
+| Piano model, key animation, and waterfall | `lua/entities/sent_glua_sfz_piano/` |
+| Piano menu and client preferences | `lua/glua_sfz/cl_piano_menu.lua`, `lua/glua_sfz/cl_settings.lua` |
 
-When adding a new shared client file, remember to add it to the server's `AddCSLuaFile` list in `lua/autorun/glua_sfz.lua` and include it from `lua/autorun/client/glua_sfz.lua` in dependency order.
+When you add a client file, add it to the server's `AddCSLuaFile` list in `lua/autorun/glua_sfz.lua` and include it from `lua/autorun/client/glua_sfz.lua`. Keep the include order consistent with the file's dependencies.

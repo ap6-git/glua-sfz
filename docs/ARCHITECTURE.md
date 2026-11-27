@@ -1,6 +1,8 @@
-# How GLUA-SFZ is put together
+# Runtime architecture
 
-## Runtime layout
+GLUA-SFZ separates the instrument engine from the piano entity that demonstrates it. The sampler deals with SFZ regions, sample channels, and MIDI events. The piano handles its own model, keys, bench, menu, and visual effects. Keeping those responsibilities separate is what lets another addon use the sampler without adopting the piano itself.
+
+## Source layout
 
 ```text
 lua/
@@ -27,20 +29,24 @@ lua/
     └── sv_autoplay.lua               # playlists and uploaded arrangements
 ```
 
-## From key press to sound
+For a file-by-file explanation, see the [codebase overview](CODEBASE.md).
 
-1. The parser turns the SFZ file into regions.
-2. A note selects the regions that match its key, velocity, channel, random range, and controller values.
-3. Each selected region requests a channel from the sample pool.
-4. The client plays the sample and handles its envelope, release, volume, pitch, and pan.
-5. The performer hears a centered mix. Other clients hear the piano positioned in the world, with SFZ region panning applied.
-6. For networked performances, the server checks performer ownership and event rate, then relays the MIDI event to nearby listeners.
-7. Each listener plays the matching samples from its own mounted soundfont files.
+## What happens when a note is played
 
-## Where instrument-specific code belongs
+1. The SFZ parser turns the definition into regions.
+2. A note event is matched against each region's key, velocity, channel, random, and controller conditions.
+3. Matching regions request sample channels from the instrument's sample pool.
+4. The client starts the samples and manages their pitch, level, pan, envelope, and release behavior.
+5. The local performer hears a centered mix. Other listeners hear the instrument at its world position, with the region's panning applied.
+6. For a networked performance, the server checks who owns the instrument and whether the event is allowed, then relays the MIDI data to clients in range.
+7. Each receiving client plays the corresponding samples from its own mounted soundfont.
 
-The sampler is shared. The reference piano is not: its key bones, 88-note range, seat, and waterfall are tied to one model. A different instrument should use the public sampler API and provide its own entity or controller layer rather than copying the piano renderer.
+The server never decodes the soundfont or sends sample audio. It handles performance ownership and MIDI event delivery; audio rendering stays on the clients.
 
-## What the server does
+## Why the piano is separate
 
-The server doesn't decode samples, mix audio, or send PCM data. It does validate performer ownership, parse and schedule MIDI arrangements, enforce rate limits, and relay events. Its workload depends on how many events are sent and how many clients receive them; this package doesn't include a server CPU or bandwidth benchmark.
+The sampler does not know about piano key bones, an 88-note layout, a bench, or a waterfall display. Those belong to `sent_glua_sfz_piano`. A custom instrument should use the public sampler API and provide its own entity or controller layer for interaction and visuals.
+
+## Server workload
+
+The server parses MIDI files, schedules events, checks performer ownership, applies event limits, and relays messages. It does not mix audio or stream PCM data. Server load therefore depends on the event rate and the number of recipients. This source package does not include a CPU or bandwidth benchmark, so test your own server and player count before making performance claims.

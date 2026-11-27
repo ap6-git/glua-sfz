@@ -1,29 +1,29 @@
 # Contributing
 
-GLUA-SFZ has two fairly separate parts: the reusable sampler and the reference piano built on top of it. Keeping that boundary clear makes it easier to add other instruments without carrying over assumptions about the piano model.
+There are two parts to GLUA-SFZ: the reusable sampler and the reference piano that uses it. Please keep that boundary intact. It is what makes it possible for other addons to build instruments without inheriting the piano's model, seat, or visual setup.
 
-## Before sending a change
+## Before you send a change
 
-- If you're changing the sampler, keep piano-specific code out of `lua/glua_sfz/`.
-- Keep model bones, seats, key animation, and instrument-specific visuals in the entity or integration that owns them.
-- Check the relevant MIDI or SFZ compatibility page before changing parser or playback behavior.
-- Don't add third-party samples, soundfonts, models, or sounds until their source and redistribution rights are known. Update `ASSET-LICENSES.md` and include any required attribution.
-- Include a short description of the change and steps someone else can use to test it. Mention known limitations rather than leaving reviewers to discover them.
+- When changing the sampler, keep piano-specific behavior out of `lua/glua_sfz/`.
+- Keep model bones, seats, key animation, and instrument-specific effects in the entity or integration that owns them.
+- Check the SFZ or MIDI compatibility page before changing parser or playback behavior.
+- Don't add third-party samples, soundfonts, models, or sounds until you have confirmed their source and redistribution rights. Update `ASSET-LICENSES.md` and include any required attribution.
+- Describe what changed and how someone else can reproduce your test. Call out limitations that still exist.
 
-## Running the checks
+## Run the checks
 
-From the project root:
+From the repository root:
 
 ```sh
 python3 developer/scripts/check_release.py
 ```
 
-These checks cover the standalone parsers, sampler module loading, source syntax, and release layout. They don't run inside Garry's Mod, so changes involving audio, networking, entities, VGUI, or rendering still need an in-game test.
+The script checks the standalone parsers, sampler module loading, source syntax, and release layout. It does not run inside Garry's Mod. Anything involving audio, networking, entities, VGUI, or rendering still needs an in-game test.
 
-For MIDI or audio changes, note the device or MIDI file, soundfont, client/server setup, and whether you tested with one client or several. For performance work, include the hardware, frame rate, audio buffer, test duration, voice count, and how you measured it.
+For MIDI or audio changes, note the MIDI device or file, soundfont, client/server setup, and whether you tested with one client or several. For performance work, include the hardware, frame rate, audio buffer, test duration, voice count, and measurement method.
 
-## Compatibility and scope
+## Keep the references in sync
 
-Update `docs/DEVELOPING_INSTRUMENTS.md` when the public API changes. Update the MIDI or SFZ compatibility page when supported behavior changes. Avoid describing the project as fully MIDI- or SFZ-compatible; the implementation intentionally covers a subset of each format.
+Update `docs/DEVELOPING_INSTRUMENTS.md` when the public API changes. Update the SFZ or MIDI compatibility page when supported behavior changes. Avoid describing the addon as fully SFZ- or MIDI-compatible; the implementation intentionally supports a subset of both formats.
 
-Prefer a focused fix over an unrelated cleanup. It makes regressions easier to track down and the review easier to follow.
+Try to keep a change focused. Unrelated cleanup makes regressions harder to spot and gives reviewers more to untangle.

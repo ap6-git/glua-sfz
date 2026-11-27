@@ -1,16 +1,18 @@
 # SFZ support
 
-GLUA-SFZ reads a useful subset of SFZ syntax, but the playback engine doesn't implement the full SFZ 2.x specification. This list reflects version 0.8.5. The parser may keep assignments the sampler doesn't use, so a successful parse doesn't guarantee that an opcode will change the sound.
+GLUA-SFZ reads a useful subset of SFZ, but it is not a full SFZ 2.x implementation. This page describes the behavior in version 0.8.5. One detail matters when testing a soundfont: the parser can retain an assignment even when the playback engine doesn't act on it. A file parsing without errors is not proof that every opcode is supported.
 
-## Scope headers
+## Headers and inheritance
 
-- `<control>` reads `set_ccN` initial controller values.
-- `<global>`, `<master>`, `<group>`, and `<region>` assignments are merged into each region in that order.
+The parser handles these scope headers:
+
+- `<control>` reads initial controller values from `set_ccN` assignments.
+- `<global>`, `<master>`, `<group>`, and `<region>` assignments are merged into regions in that order.
 - `<curve>` stores `curve_index` and `v0`–`v127` points for the supported CC modulation curves.
 
-File includes, macros, conditional preprocessing, and full SFZ grammar validation aren't implemented.
+SFZ includes, macros, conditional preprocessing, and full grammar validation are not implemented.
 
-## Opcodes used by the engine
+## Opcodes used during playback
 
 | Area | Supported opcodes or behavior |
 |---|---|
@@ -33,21 +35,23 @@ File includes, macros, conditional preprocessing, and full SFZ grammar validatio
 | Triggers | `trigger=attack`, `first`, `legato`, `release`, `release_key` |
 | Voice groups | `group`, `polyphony`, `note_polyphony`, `off_by`, `off_time` |
 
-The modulation targets are specific: velocity tracking uses CC99, pan uses CC10, and release modulation uses CC72 and CC64. Other targets aren't implied by those implementations.
+Some modulation targets are fixed by the implementation: velocity tracking uses CC99, panning uses CC10, and release modulation uses CC72 and CC64. Don't assume those assignments imply equivalent support for other controller numbers.
 
-## Not implemented or approximated
+## Unsupported or approximate behavior
 
-- `loop_mode`, `loop_start`, and `loop_end`: sample looping isn't supported.
-- `rt_decay`: release-trigger decay isn't modeled.
-- `ampeg_dynamic`: approximated, not sample-accurate.
-- `fil_type` and `cutoff`: filters aren't implemented.
-- `eq1_freq`: EQ isn't implemented.
-- `width`: stereo-width processing isn't implemented.
-- `ampeg_decay` and `ampeg_sustain`: these envelope stages aren't implemented.
-- Unknown opcodes aren't guaranteed to produce a warning.
+The following features are not implemented or are only approximated:
 
-## Authoring tips
+- `loop_mode`, `loop_start`, and `loop_end`: sample looping is not supported.
+- `rt_decay`: release-trigger decay is not modeled.
+- `ampeg_dynamic`: behavior is approximated rather than sample-accurate.
+- `fil_type` and `cutoff`: filters are not implemented.
+- `eq1_freq`: EQ is not implemented.
+- `width`: stereo-width processing is not implemented.
+- `ampeg_decay` and `ampeg_sustain`: those envelope stages are not implemented.
+- Unknown opcodes are not guaranteed to produce a warning.
 
-Use sample paths that exist in the mounted `sound/` tree. Explicit key and velocity ranges make region selection easier to reason about. Samples must be supported by Garry's Mod's `sound.PlayFile` backend; this project commonly uses MP3 files.
+## Building a soundfont for this engine
 
-Test the actual bank's attack, note-off, sustain, release-trigger, and retrigger behavior. Don't assume a bank is compatible just because the parser accepts its SFZ text; check the opcodes it relies on against the list above.
+Keep sample references pointed at files that are actually mounted under Garry's Mod's `sound/` tree. Explicit key and velocity ranges make it easier to see why a region is or isn't selected. Samples need to be supported by Garry's Mod's `sound.PlayFile` backend; this project commonly uses MP3.
+
+Test the bank itself: play notes at different velocities, release them, use sustain, and check release-trigger and retrigger behavior. Don't judge compatibility by whether the parser accepts the text. Check the opcodes the soundfont relies on against the table above.

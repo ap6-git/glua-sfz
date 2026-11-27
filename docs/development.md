@@ -1,8 +1,8 @@
-# Development tools
+# Development and release checks
 
-The `developer/` directory contains tools that are deliberately kept outside the addon runtime. They are not loaded by a normal install.
+The `developer/` directory contains tools for working on the project. It is deliberately separate from the addon runtime, so a regular install won't load development soundfonts, diagnostics, or test entities.
 
-## Local release checks
+## Run the release checks
 
 From the repository root:
 
@@ -10,16 +10,12 @@ From the repository root:
 python3 developer/scripts/check_release.py
 ```
 
-The check script validates the release layout and runs the standalone parser and instrument-module tests when a compatible Lua interpreter is available. It also syntax-checks Lua sources when possible. The checks do not emulate Garry's Mod audio, VGUI, entity behavior, networking, or rendering.
+The script checks the release layout and, when a compatible Lua interpreter is available, runs the standalone parser and instrument-module tests and syntax-checks the Lua source. These checks are useful for catching packaging and code problems, but they do not simulate Garry's Mod audio, VGUI, entity behavior, networking, or rendering.
 
-See [Testing](TESTING.md) for in-game test cases and latency measurement guidance.
+For the in-game test pass and latency guidance, see [Testing GLUA-SFZ](TESTING.md).
 
-## Development helpers
+## Optional debugging helpers
 
-See [Development tools guide](developer-tools.md) for instructions to install the optional client/server helper scripts. The helper set includes:
+The helper scripts are documented in [Local development tools](developer-tools.md). They include a Moonlight soundfont loader, client-side MIDI/frame/pipeline/callback/volume diagnostics, and a server/client test-piano command set.
 
-- a Moonlight soundfont loader;
-- client MIDI, frame, pipeline, callback, and volume diagnostics;
-- a server/client test-piano command set.
-
-These scripts use a Moonlight-specific setup and are meant for local debugging. They are not generic instrument templates.
+Those scripts are tied to the Moonlight test setup. Keep them out of the normal addon autorun path, and don't use them as generic instrument templates.

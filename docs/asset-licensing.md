@@ -1,8 +1,8 @@
-# Asset sources and permissions
+# Third-party assets and permissions
 
-The code and the assets it loads have separate licenses. This source archive doesn't include the piano models, crash sound, Moonlight SFZ definition, sample bank, or native RtMidi module.
+The Lua code and the files it loads do not automatically share a license. This source archive does **not** include the piano models, crash sound, Moonlight SFZ definition, sample bank, or native RtMidi module.
 
-Fill in this table before shipping any of these files with a GitHub or Workshop release. Check the terms for the exact files and the kind of redistribution you plan to do.
+Before putting any of those files in a GitHub or Workshop release, identify the source and check the terms for the exact asset and the kind of redistribution you plan to do. Fill in the table below as you verify each item.
 
 | Asset | Expected path | Author or source | License | Attribution | Redistribution checked? |
 |---|---|---|---|---|---|
@@ -13,7 +13,6 @@ Fill in this table before shipping any of these files with a GitHub or Workshop 
 | Sample bank | `sound/soundfonts/moonlight/` | To be confirmed | To be confirmed | To be confirmed | No |
 | RtMidi module | `garrysmod/lua/bin/gmcl_rtmidi_*` | Upstream project | Its own license | Check upstream | Not included |
 
-Don't guess at missing details. Keep any required license files and attribution with the asset. If local use is allowed but redistribution isn't, list the asset as an external dependency instead of bundling it.
+Don't fill gaps with assumptions. Keep any required license text and attribution alongside the asset. If an asset can be used locally but cannot be redistributed, document it as an external dependency and leave it out of the release package.
 
-
-See also: [software license status](license-status.md).
+The code's license status is a separate question; see [Software license status](license-status.md).

@@ -1,8 +1,8 @@
 # Soundfont layout and authoring
 
-GLUA-SFZ loads an SFZ-style text definition and resolves each region's `sample` path to a mounted sound file. The parser accepts a practical subset of SFZ; it is not a complete SFZ 2.x implementation.
+A GLUA-SFZ soundfont has two parts: an SFZ text file that describes how notes map to regions, and the audio files those regions reference. The loader reads the definition and resolves each `sample` path against a mounted game path. The parser supports a practical subset of SFZ, not the complete SFZ 2.x specification.
 
-## Choose a packaging layout
+## Choose where to put the files
 
 ### Mounted addon layout
 
@@ -17,7 +17,7 @@ sound/
             └── ...
 ```
 
-Load with `SFZ.LoadSoundfont("my_instrument", "instrument.sfz", options)`. The default sample root is the soundfont folder. The loader uses the `GAME` search path unless `pathID` is overridden.
+Load this layout with `SFZ.LoadSoundfont("my_instrument", "instrument.sfz", options)`. By default, the sample root is the soundfont folder and the loader uses the `GAME` search path. You can override the path ID or sample root in the options table.
 
 ### Workshop-style layout
 
@@ -34,9 +34,9 @@ sound/
             └── ...
 ```
 
-Load with `SFZ.LoadWorkshopSoundfont("MyInstrument.txt", "my_instrument", options)`. The definition must be a `.txt` file directly inside `data_static/`. By default, sample files resolve beneath `sound/soundfonts/my_instrument/`, and the loader replaces the sample extension with `.mp3` unless configured otherwise.
+Load this layout with `SFZ.LoadWorkshopSoundfont("MyInstrument.txt", "my_instrument", options)`. The definition must be a `.txt` file directly inside `data_static/`. Samples resolve beneath `sound/soundfonts/my_instrument/`; by default, the loader resolves their extension to `.mp3`.
 
-## A minimal SFZ map
+## Start with a small region map
 
 ```sfz
 <global> amp_veltrack=100 ampeg_attack=0.005 ampeg_release=0.25
@@ -46,15 +46,17 @@ Load with `SFZ.LoadWorkshopSoundfont("MyInstrument.txt", "my_instrument", option
 <region> sample=Samples/D4.mp3 key=62 pitch_keycenter=62
 ```
 
-Each `<region>` needs a valid `sample` assignment to become a playable region. You can narrow a region with `lokey`/`hikey` or `key`, `lovel`/`hivel`, and `lochan`/`hichan`. SFZ MIDI channel numbers are one-based (1–16); the GLUA-SFZ instrument API uses zero-based channels (0–15).
+Each playable `<region>` needs a valid `sample` assignment. Use `key` for a single note, or `lokey` and `hikey` when one sample should cover a range. Velocity and channel ranges can be narrowed with `lovel`/`hivel` and `lochan`/`hichan`.
 
-## Authoring recommendations
+Remember that SFZ channel numbers are one-based (`1`–`16`), while the GLUA-SFZ Lua API uses zero-based channel values (`0`–`15`).
 
-- Start with one sample per note so the key mapping is easy to verify.
+## A few practical authoring tips
+
+- Begin with one sample per note. That makes it much easier to check the key map before adding layers.
 - Add velocity layers with explicit `lovel` and `hivel` ranges.
-- Use `pitch_keycenter` when a sample should be transposed to neighboring notes.
-- Test attack, note-off, sustain, release triggers, and retrigger behavior with the actual sample bank.
-- Check every opcode used by the bank against [SFZ compatibility](SFZ_COMPATIBILITY.md).
-- Keep samples in mounted game content. The engine uses Garry's Mod's `sound.PlayFile` backend and commonly uses MP3 files.
+- Set `pitch_keycenter` when a sample should be transposed to neighboring notes.
+- Test attacks, note-off, sustain, release triggers, and retrigger behavior with the actual audio files.
+- Check each opcode against [SFZ support](SFZ_COMPATIBILITY.md) before building a bank around it.
+- Keep the audio in mounted game content. Playback uses Garry's Mod's `sound.PlayFile` backend, and this project commonly uses MP3 files.
 
-A successful parse only means the text was read and regions were formed. It does not mean every opcode has playback behavior or every sample path exists.
+A successful parse only tells you that the text was read and regions were created. It doesn't guarantee that every opcode affects playback or that every referenced sample exists.

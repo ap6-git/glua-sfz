@@ -1,39 +1,41 @@
 # Troubleshooting
 
-## The piano appears but makes no sound
+When an instrument loads but doesn't behave as expected, check the soundfont files first, then the MIDI path, and finally the network binding. The console usually gives you a better clue than the piano model does.
 
-Check the external assets first. The source archive does not include the Moonlight definition or its sample bank. Verify that the definition is at the expected `data_static/` path and the sample files exist under `sound/soundfonts/moonlight/` (or use a different soundfont through the public loader API).
+## The piano appears, but there is no sound
 
-Open the client console and look for `[glua-sfz]` parser warnings or sample-loading errors. A parsed region can still point to a missing or unsupported sample file.
+The source archive does not include the Moonlight definition or sample bank. Check that the definition is at the expected `data_static/` path and that its samples exist under `sound/soundfonts/moonlight/`. You can also load another soundfont through the public API.
 
-## A custom instrument loads but some notes are silent
+Open the client console and look for `[glua-sfz]` parser warnings or sample-loading errors. A definition can parse successfully while still referring to a missing sample or an opcode the playback engine doesn't use.
 
-Check the region's `sample`, `key`/`lokey`/`hikey`, velocity range, MIDI channel range, controller conditions, and trigger. Review [SFZ compatibility](SFZ_COMPATIBILITY.md); the parser accepts some assignments that the playback engine does not use.
+## Some notes in a custom instrument are silent
+
+Check the affected region's `sample` path, `key`/`lokey`/`hikey`, velocity range, MIDI channel range, controller conditions, and trigger. Then compare the opcodes in that region with [SFZ support](SFZ_COMPATIBILITY.md). The parser accepts some assignments that don't have playback behavior.
 
 ## Physical MIDI input is unavailable
 
-The native `gmcl_rtmidi` binary is not bundled. Confirm that a build matching the Garry's Mod client, operating system, and architecture is installed in `garrysmod/lua/bin/`. Then check that the expected MIDI input port is visible.
+The native `gmcl_rtmidi` binary isn't included in this source package. Make sure a build matching the Garry's Mod client, operating system, and architecture is installed under `garrysmod/lua/bin/`. Then check whether the expected input port appears.
 
-The addon registers its MIDI API at client startup, but does not require the native module at that point. The `require("rtmidi")` attempt happens only after selecting **MIDI Controller** and opening the port list. If that fails, keyboard performance and personal MIDI-file playback remain available.
+The addon registers its Lua-side MIDI API at client startup, but it doesn't load the native module at that point. The `require("rtmidi")` attempt happens after you choose **MIDI Controller** and open the port list. Computer-keyboard performance and personal MIDI-file playback remain available when the native module is missing.
 
-## Other players hear nothing
+## Other players can't hear the instrument
 
-Each listening client plays samples locally. Confirm that those clients have the matching soundfont files mounted. The network layer sends MIDI events, not audio samples.
+Each client renders the samples locally. The other players need the same compatible soundfont files mounted; the server sends MIDI events, not audio samples.
 
-Also confirm that the performer has been assigned on the server and that the client instrument is bound to the same entity. The relay is limited to supported MIDI channel-voice messages and nearby recipients.
+Also check that the server has assigned the performer and that each client instrument is bound to the same networked entity. The relay accepts supported MIDI channel-voice messages and sends them to the entity's potentially audible recipients.
 
-## Personal MIDI file does not appear or upload
+## A personal MIDI file doesn't appear or upload
 
-Check that it is in `garrysmod/data/glua_sfz/midi/`, has a `.mid`, `.midi`, or `.dat` extension, and is no larger than 1 MiB. The file must be Standard MIDI File format 0 or 1 and use PPQN timing. Files containing only channel 10 won't play when **Enable drum channel** is off.
+Check the client folder `garrysmod/data/glua_sfz/midi/`, use a `.mid`, `.midi`, or `.dat` extension, and keep the file at or below 1 MiB. It must be Standard MIDI File format 0 or 1 and use PPQN timing. A file containing only channel-10 events won't produce notes when **Enable drum channel** is off.
 
-## Server playlist does not start
+## The server playlist doesn't start
 
-Check `data_static/glua_sfz/midi/` and confirm that it contains files with accepted extensions. The server parser skips files it cannot parse. The playlist also requires server autoplay to be enabled for the piano (or an administrator to start it manually).
+Make sure the server has files under `data_static/glua_sfz/midi/` and that they use an accepted extension. The parser skips files it can't read and reports them in the server console. Also check that playlist autoplay is enabled for the piano, or have an administrator start the playlist manually.
 
-## Notes remain held after a performance ends
+## Notes stay held after a performance ends
 
-The network reset path clears tracked notes, sustain, controllers, and active voices. If a custom entity integration bypasses the provided cleanup, call `SFZ.Network.ClearPerformer(entity, ply)` on the server or send a reset/unbind the client instrument when the performance ends.
+The normal network reset clears tracked notes, sustain, controllers, and active voices. If a custom entity skips that cleanup path, clear its server performer assignment with `SFZ.Network.ClearPerformer(entity, ply)` or send a reset and unbind the client instrument when the performance ends.
 
-## A piano model, bench, or crash sound is missing
+## A model, bench, or crash sound is missing
 
-These are external assets, not Lua dependencies supplied in this archive. Check `ASSET-LICENSES.md` for the expected paths and record the source and redistribution terms before distributing them.
+Those are external assets; they aren't Lua dependencies included in this archive. Check `ASSET-LICENSES.md` for the expected file paths, and confirm the source and redistribution terms before including them in a release.
