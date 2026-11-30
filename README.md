@@ -3,7 +3,7 @@ Moonlight Piano is a modern piano for Garry's Mod!
 Developer documentation can be found at https://ap6.dev/glua-sfz/.
 
 ## Native MIDI Support
-Built from the ground up for MIDI, it has native support for MIDI Controllers (through the RTMIDI binary, [see attached guide](https://ap6.dev/glua-sfz/api/midi-input/)) as well as native support for importing your own MIDI files directly into the game [(see attached guide)](https://ap6.dev/glua-sfz/IMPORT_MIDI/)
+Built from the ground up for MIDI, it has native support for MIDI Controllers (through the RTMIDI binary, [see attached guide](https://ap6.dev/glua-sfz/CONNECTING_CONTROLLER/)) as well as native support for importing your own MIDI files directly into the game [(see attached guide)](https://ap6.dev/glua-sfz/IMPORT_MIDI/)
 
 ## Extensible
 Moonlight Piano uses GLua-SFZ, a custom soundfont library written from the ground up for this purpose, GLua-SFZ is extensible and open-source for you to use in your own instruments!
