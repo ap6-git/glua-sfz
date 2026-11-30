@@ -3,6 +3,7 @@ SFZ.Autoplay = SFZ.Autoplay or {}
 
 local autoplay = SFZ.Autoplay
 local MIDI_DIRECTORY = "data_static/glua_sfz/midi"
+local CUSTOM_MIDI_DIRECTORY = "glua_sfz/midi"
 local MENU_MESSAGE = "glua_sfz_piano_menu"
 local ACTION_MESSAGE = "glua_sfz_piano_action"
 local PLAY_GRANTED_MESSAGE = "glua_sfz_piano_play_granted"
@@ -40,8 +41,8 @@ local function hasUnsafeFilenameCharacters(filename)
         or string.find(filename, ":", 1, true) ~= nil
 end
 
-local function getMIDIFileList()
-    local files = file.Find(MIDI_DIRECTORY .. "/*", "GAME", "nameasc") or {}
+local function findMIDIFiles(directory, pathID)
+    local files = file.Find(directory .. "/*", pathID, "nameasc") or {}
     local results = {}
 
     for _, filename in ipairs(files) do
@@ -49,11 +50,22 @@ local function getMIDIFileList()
         if (extension == "dat" or extension == "mid" or extension == "midi")
             and not string.find(filename, "..", 1, true)
             and not hasUnsafeFilenameCharacters(filename) then
-            results[#results + 1] = filename
+            results[#results + 1] = {
+                filename = filename,
+                path = directory .. "/" .. filename,
+                pathID = pathID
+            }
         end
     end
 
     return results
+end
+
+local function getMIDIFileList()
+    local custom = findMIDIFiles(CUSTOM_MIDI_DIRECTORY, "DATA")
+    if #custom > 0 then return custom end
+
+    return findMIDIFiles(MIDI_DIRECTORY, "GAME")
 end
 
 local ACTION_PLAY = 0
@@ -200,8 +212,9 @@ local function loadPlaylist(piano)
     local playlist = {}
     local files = getMIDIFileList()
 
-    for _, filename in ipairs(files) do
-        local contents = file.Read(MIDI_DIRECTORY .. "/" .. filename, "GAME")
+    for _, entry in ipairs(files) do
+        local filename = entry.filename
+        local contents = file.Read(entry.path, entry.pathID)
         if contents then
             local parsed, err = SFZ.MIDIFile.Parse(contents)
             if parsed then
@@ -232,7 +245,7 @@ local function playNext(piano)
     if #playlist == 0 then
         piano.ServerMIDIEnabled = false
         autoplay.Stop(piano)
-        ErrorNoHalt("[glua-sfz] Autoplay has no playable MIDI files in " .. MIDI_DIRECTORY .. ".\n")
+        ErrorNoHalt("[glua-sfz] Autoplay has no playable MIDI files in data/" .. CUSTOM_MIDI_DIRECTORY .. " or " .. MIDI_DIRECTORY .. ".\n")
         return false
     end
 
@@ -266,7 +279,7 @@ function autoplay.EnablePlaylist(piano, startedByGlobal)
     if #playlist == 0 then
         piano.ServerMIDIEnabled = false
         piano.ServerMIDIStartedByGlobal = false
-        return false, "no playable MIDI files were found in " .. MIDI_DIRECTORY
+        return false, "no playable MIDI files were found in data/" .. CUSTOM_MIDI_DIRECTORY .. " or " .. MIDI_DIRECTORY
     end
 
     if hasPerformer(piano) then return true end

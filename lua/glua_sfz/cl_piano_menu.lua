@@ -626,7 +626,7 @@ function SFZ.PianoMenu.Show(entity, state)
                 frame:Close()
             end)
         elseif isAdmin then
-            addButton(content, "START SERVER AUTOPLAY", midiCount > 0 and (midiCount .. " MIDI file(s) found · rotate through the full folder.") or "No MIDI files found in data_static/glua_sfz/midi/.", COLORS.accent, midiCount == 0, function()
+            addButton(content, "START SERVER AUTOPLAY", midiCount > 0 and (midiCount .. " MIDI file(s) found · rotate through the full folder.") or "No MIDI files found in data/glua_sfz/midi/ or data_static/glua_sfz/midi/.", COLORS.accent, midiCount == 0, function()
                 sendAction(entity, ACTION_START_AUTOPLAY)
                 frame:Close()
             end)

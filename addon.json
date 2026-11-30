@@ -1,11 +1,14 @@
 {
-  "title": "GLua SFZ Piano",
+  "title": "[GLua-SFZ] Moonlight Piano",
   "type": "entity",
   "tags": [
     "fun",
-    "scenic"
+    "scenic",
+    "roleplay"
   ],
   "ignore": [
-    "tools/*"
+    "tools/*",
+    "docs/*",
+    "workshop/*"
   ]
 }
